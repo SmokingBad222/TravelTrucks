@@ -1,7 +1,5 @@
+import CatalogClient from "./CatalogClient";
+
 export default function CatalogPage() {
-  return (
-    <main>
-      <h1>Catalog</h1>
-    </main>
-  );
+  return <CatalogClient />;
 }
