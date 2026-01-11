@@ -1,0 +1,32 @@
+.wrap {
+    background: #fff;
+    border: 1px solid #eef2f6;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.head {
+    display: flex;
+    gap: 18px;
+    padding: 14px 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.tab {
+    background: transparent;
+    border: 0;
+    padding: 12px 0;
+    font-weight: 900;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+}
+
+.tabActive {
+    color: var(--text);
+    border-bottom-color: var(--red);
+}
+
+.body {
+    padding: 16px;
+}

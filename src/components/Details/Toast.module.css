@@ -1,0 +1,29 @@
+.toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: #111827;
+    color: #fff;
+    border-radius: 14px;
+    padding: 12px 12px 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+    z-index: 50;
+    max-width: 420px;
+}
+
+.msg {
+    font-weight: 800;
+}
+
+.close {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    cursor: pointer;
+}

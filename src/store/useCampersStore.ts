@@ -1,36 +1,60 @@
 "use client";
 
 import { create } from "zustand";
-import { getCampers, type GetCampersParams } from "@/services/api";
-import type { Camper, Filters } from "@/types/camper";
+import { persist } from "zustand/middleware";
+import type { Camper, GetCampersParams } from "@/types/camper";
+import { getCampers } from "@/services/api";
 
-const FAVORITES_KEY = "traveltrucks:favorites";
+type Filters = {
+  location: string;
+  form: "" | "Van" | "Fully Integrated" | "Alcove";
+  equipment: {
+    AC: boolean;
+    kitchen: boolean;
+    bathroom: boolean;
+    TV: boolean;
+    radio: boolean;
+    refrigerator: boolean;
+    microwave: boolean;
+    gas: boolean;
+    water: boolean;
+  };
+};
 
-function loadFavorites(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(FAVORITES_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    return [];
-  }
-}
+type CampersState = {
+  items: Camper[];
+  total: number;
+  page: number;
+  limit: number;
 
-function saveFavorites(ids: string[]) {
-  try {
-    window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
-  } catch {
-    // ignore
-  }
-}
+  isLoading: boolean;
+  error: string | null;
 
-const defaultFilters: Filters = {
+  filters: Filters;
+  favorites: Record<string, boolean>;
+
+  // computed helpers
+  hasMore: () => boolean;
+  isFav: (id: string) => boolean;
+
+  // actions
+  fetchFirstPage: () => Promise<void>;
+  loadMore: () => Promise<void>;
+  setLocation: (value: string) => void;
+  setForm: (value: Filters["form"]) => void;
+  toggleEquipment: (key: keyof Filters["equipment"]) => void;
+  resetFilters: () => void;
+
+  toggleFavorite: (id: string) => void;
+};
+
+const DEFAULT_FILTERS: Filters = {
   location: "",
   form: "",
   equipment: {
     AC: false,
-    bathroom: false,
     kitchen: false,
+    bathroom: false,
     TV: false,
     radio: false,
     refrigerator: false,
@@ -40,142 +64,115 @@ const defaultFilters: Filters = {
   },
 };
 
-type State = {
-  campers: Camper[];
-  page: number;
-  limit: number;
-  hasMore: boolean;
-
-  isLoading: boolean;
-  error: string | null;
-
-  filters: Filters;
-
-  favorites: string[];
-
-  setLocation: (v: string) => void;
-  setForm: (v: string) => void;
-  toggleEquipment: (key: keyof Filters["equipment"]) => void;
-  resetFilters: () => void;
-
-  toggleFavorite: (id: string) => void;
-  isFavorite: (id: string) => boolean;
-
-  fetchCampers: (opts?: { reset?: boolean }) => Promise<void>;
-};
-
-export const useCampersStore = create<State>((set, get) => ({
-  campers: [],
-  page: 1,
-  limit: 4,
-  hasMore: true,
-
-  isLoading: false,
-  error: null,
-
-  filters: defaultFilters,
-
-  favorites: [],
-
-  setLocation: (v) =>
-    set((s) => ({
-      filters: { ...s.filters, location: v },
-    })),
-
-  setForm: (v) =>
-    set((s) => ({
-      filters: { ...s.filters, form: v },
-    })),
-
-  toggleEquipment: (key) =>
-    set((s) => ({
-      filters: {
-        ...s.filters,
-        equipment: {
-          ...s.filters.equipment,
-          [key]: !s.filters.equipment[key],
-        },
-      },
-    })),
-
-  resetFilters: () => set({ filters: defaultFilters }),
-
-  toggleFavorite: (id) => {
-    const current = get().favorites.length ? get().favorites : loadFavorites();
-    const next = current.includes(id)
-      ? current.filter((x) => x !== id)
-      : [...current, id];
-
-    set({ favorites: next });
-    if (typeof window !== "undefined") saveFavorites(next);
-  },
-
-  isFavorite: (id) => {
-    const favs = get().favorites.length ? get().favorites : loadFavorites();
-    return favs.includes(id);
-  },
-
-  fetchCampers: async (opts) => {
-    const reset = opts?.reset ?? false;
-
-    // 1) якщо новий пошук — скидаємо попередні результати (вимога ТЗ)
-    if (reset) {
-      set({
-        campers: [],
-        page: 1,
-        hasMore: true,
-        error: null,
-      });
-    }
-
-    const { page, limit, filters, campers, hasMore, isLoading } = get();
-    if (isLoading) return;
-    if (!hasMore) return;
-
-    set({ isLoading: true, error: null });
-
-    try {
-      // 2) формуємо params для бекенду (фільтрація на бекенді)
-      const params: GetCampersParams = {
-        page,
-        limit,
-      };
-
-      if (filters.location.trim()) params.location = filters.location.trim();
-      if (filters.form.trim()) params.form = filters.form.trim();
-
-      // equipment: додаємо тільки вибрані
-      (Object.keys(filters.equipment) as (keyof Filters["equipment"])[]).forEach(
-        (k) => {
-          if (filters.equipment[k]) {
-            params[k] = true;
-          }
-        }
-      );
-
-      const data = (await getCampers(params)) as Camper[];
-
-      const nextCampers = reset ? data : [...campers, ...data];
-      const nextHasMore = data.length === limit;
-
-      set({
-        campers: nextCampers,
-        hasMore: nextHasMore,
-        page: page + 1,
-      });
-    } catch (e: unknown) {
-        const message =
-        e instanceof Error ? e.message : "Failed to fetch campers";
-        set({ error: message });
-    } finally {
-      set({ isLoading: false });
-    }
-  },
-}));
-
-// маленький хук для ініціалізації favorites з localStorage один раз
-export function initFavoritesOnce() {
-  if (typeof window === "undefined") return;
-  const favs = loadFavorites();
-  useCampersStore.setState({ favorites: favs });
+function getErrorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return "Unknown error";
 }
+
+function buildParams(filters: Filters, page: number, limit: number): GetCampersParams {
+  const params: GetCampersParams = { page, limit };
+
+  const location = filters.location.trim();
+  if (location) params.location = location;
+
+  if (filters.form) params.form = filters.form;
+
+  (Object.keys(filters.equipment) as Array<keyof Filters["equipment"]>).forEach((k) => {
+    if (filters.equipment[k]) params[k] = true;
+  });
+
+  return params;
+}
+
+export const useCampersStore = create<CampersState>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      total: 0,
+      page: 1,
+      limit: 4,
+
+      isLoading: false,
+      error: null,
+
+      filters: DEFAULT_FILTERS,
+      favorites: {},
+
+      hasMore: () => {
+        const { items, total } = get();
+        return items.length < total;
+      },
+
+      isFav: (id) => !!get().favorites[id],
+
+      fetchFirstPage: async () => {
+        const { filters, limit } = get();
+        set({ isLoading: true, error: null });
+
+        try {
+          const data = await getCampers(buildParams(filters, 1, limit));
+          set({ items: data.items ?? [], total: data.total ?? 0, page: 1 });
+        } catch (e: unknown) {
+  set({ error: getErrorMessage(e) || "Failed to load campers" });
+} finally {
+          set({ isLoading: false });
+        }
+      },
+
+      loadMore: async () => {
+        const { filters, page, limit, items, isLoading } = get();
+        if (isLoading) return;
+
+        set({ isLoading: true, error: null });
+        try {
+          const nextPage = page + 1;
+          const data = await getCampers(buildParams(filters, nextPage, limit));
+          set({
+            items: [...items, ...(data.items ?? [])],
+            total: data.total ?? get().total,
+            page: nextPage,
+          });
+        } catch (e: unknown) {
+  set({ error: getErrorMessage(e) || "Failed to load more campers" });
+} finally {
+          set({ isLoading: false });
+        }
+      },
+
+      setLocation: (value) =>
+        set((s) => ({
+          filters: { ...s.filters, location: value },
+        })),
+
+      setForm: (value) =>
+        set((s) => ({
+          filters: { ...s.filters, form: value },
+        })),
+
+      toggleEquipment: (key) =>
+        set((s) => ({
+          filters: {
+            ...s.filters,
+            equipment: { ...s.filters.equipment, [key]: !s.filters.equipment[key] },
+          },
+        })),
+
+      resetFilters: () => set({ filters: DEFAULT_FILTERS }),
+
+      toggleFavorite: (id) =>
+        set((s) => {
+          const next = { ...s.favorites };
+          if (next[id]) delete next[id];
+          else next[id] = true;
+          return { favorites: next };
+        }),
+    }),
+    {
+      name: "traveltrucks-store",
+      partialize: (state) => ({
+        favorites: state.favorites,
+        filters: state.filters,
+      }),
+    }
+  )
+);

@@ -1,0 +1,46 @@
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pill {
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #f2f4f7;
+    border: 1px solid #eef2f6;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.sectionTitle {
+    margin-top: 16px;
+    font-weight: 900;
+}
+
+.table {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 8px;
+}
+
+.k {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.v {
+    font-weight: 800;
+}

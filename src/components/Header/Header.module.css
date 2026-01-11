@@ -1,0 +1,30 @@
+.header {
+    background: var(--white);
+    border-bottom: 1px solid #eef2f6;
+}
+
+.inner {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.nav {
+    display: flex;
+    gap: 18px;
+}
+
+.link {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.link:hover {
+    color: var(--text);
+}

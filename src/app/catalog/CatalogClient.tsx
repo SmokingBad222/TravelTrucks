@@ -1,46 +1,49 @@
 "use client";
 
 import { useEffect } from "react";
-import { initFavoritesOnce, useCampersStore } from "@/store/useCampersStore";
+import Filters from "@/components/Filters/Filters";
+import CamperCard from "@/components/CamperCard/CamperCard";
+import Loader from "@/components/Loader/Loader";
+import LoadMore from "@/components/Pagination/LoadMore";
+import { useCampersStore } from "@/store/useCampersStore";
+import styles from "./catalog.module.css";
 
 export default function CatalogClient() {
-  const campers = useCampersStore((s) => s.campers);
-  const isLoading = useCampersStore((s) => s.isLoading);
+  const items = useCampersStore((s) => s.items);
   const error = useCampersStore((s) => s.error);
-  const hasMore = useCampersStore((s) => s.hasMore);
-  const fetchCampers = useCampersStore((s) => s.fetchCampers);
+  const isLoading = useCampersStore((s) => s.isLoading);
+  const hasMore = useCampersStore((s) => s.hasMore());
+  const fetchFirstPage = useCampersStore((s) => s.fetchFirstPage);
 
   useEffect(() => {
-    initFavoritesOnce();
-    // перше завантаження
-    fetchCampers({ reset: true });
+    // first load
+    fetchFirstPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <main style={{ padding: 20 }}>
-      <h1>Catalog</h1>
+    <section className={styles.wrap}>
+      <aside className={styles.sidebar}>
+        <Filters />
+      </aside>
 
-      {error && <p style={{ color: "crimson" }}>Error: {error}</p>}
+      <div className={styles.content}>
+        {error && <div className={styles.error}>{error}</div>}
 
-      <p>Loaded: {campers.length}</p>
+        <div className={styles.grid}>
+          {items.map((c) => (
+            <CamperCard key={c.id} camper={c} />
+          ))}
+        </div>
 
-      <ul>
-        {campers.map((c) => (
-          <li key={c.id}>
-            {c.name} — {Number(c.price).toFixed(2)}
-          </li>
-        ))}
-      </ul>
+        {isLoading && <Loader />}
 
-      <button
-        type="button"
-        onClick={() => fetchCampers()}
-        disabled={isLoading || !hasMore}
-        style={{ cursor: "pointer", marginTop: 12 }}
-      >
-        {isLoading ? "Loading..." : hasMore ? "Load More" : "No more"}
-      </button>
-    </main>
+        {!isLoading && hasMore && <LoadMore />}
+
+        {!isLoading && !hasMore && items.length > 0 && (
+          <div className={styles.end}>You reached the end.</div>
+        )}
+      </div>
+    </section>
   );
 }

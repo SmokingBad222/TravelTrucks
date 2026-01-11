@@ -1,0 +1,56 @@
+.card {
+    background: #fff;
+    border: 1px solid #eef2f6;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+}
+
+.title {
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input {
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 0 12px;
+    outline: none;
+}
+
+.textarea {
+    min-height: 92px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    outline: none;
+    resize: vertical;
+}
+
+.btn {
+    height: 48px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+.btn:hover {
+    background: var(--red2);
+}

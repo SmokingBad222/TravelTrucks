@@ -1,0 +1,125 @@
+.card {
+    width: 888px;
+    height: 368px;
+    display: grid;
+    grid-template-columns: 292px 1fr;
+    gap: 24px;
+    padding: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.image {
+    width: 292px;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.body {
+    padding: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.name {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.price {
+    font-weight: 800;
+}
+
+.fav {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    color: #c0c0c0;
+}
+
+.favActive {
+    border-color: #ffb3b3;
+    color: var(--red);
+}
+
+.meta {
+    margin-top: 8px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.desc {
+    margin: 10px 0 12px;
+    color: var(--muted);
+    overflow: hidden;
+    display: -webkit-box;
+    line-clamp: 2;
+    box-orient: vertical;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #f2f4f7;
+    border: 1px solid #eef2f6;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.more {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.more:hover {
+    background: var(--red2);
+}
+
+.dot {
+    opacity: 0.6;
+}
